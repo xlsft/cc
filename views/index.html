@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>xlsft`s cc</title>
+        <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4" async></script>
+        <script src="https://unpkg.com/alpinejs" defer></script>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cascadia+Mono:ital,wght@0,200..700;1,200..700&amp;display=swap">
+        <meta property="og:type" content="website">
+        <meta property="og:title" content="xlsft`s cv">
+        <meta property="og:url" content="https://xlsft.ru">
+        <meta property="og:image" content="/og_image.png">
+        <meta property="og:description" content="An xlsft`s senior frontend software engineer CV">
+        <meta property="business:contact_data:locality" content="Lipetsk">
+        <meta property="business:contact_data:region" content="Lipetsk region">
+        <meta property="business:contact_data:postal_code" content="398005">
+        <meta property="business:contact_data:country_name" content="Russian Federation">
+        <meta name="description" content="An xlsft`s senior frontend software engineer CV">
+        <meta name="author" content="XL Software">
+        <meta name="copyright" content="XL Software @ 2025">
+        <meta name="robots" content="index, follow">
+        <link rel="icon" type="image/svg+xml" href="https://xlsft.ru/favicon.svg">
+        <link rel="icon" type="image/png" href="https://xlsft.ru/favicon.png">
+
+        <script>
+            const defineForm = () => ({
+                links: [],
+                base: "{{ .Base }}",
+                loading: false,
+                response: undefined,
+                add() { this.links.push({ code: '', url: '' }) },
+                remove(index) { this.links.splice(index, 1) },
+                async submit() { this.loading = true; this.response = undefined; try {
+                    const payload = { links: this.links.filter(l => l.url.trim() !== '') };
+                    const response = await fetch('/api/create', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+                    this.response = await response.json();
+                } catch (e) { this.response = { error: e.message } } finally { this.loading = false } },
+                copy(data) {
+                    if (navigator.clipboard) navigator.clipboard.writeText(data)
+                    else {
+                        const temp = document.createElement('input')
+                        temp.value = data
+                        document.body.appendChild(temp)
+                        temp.select()
+                        document.execCommand('copy') 
+                        document.body.removeChild(temp)
+                    }
+                }
+            })
+        </script>
+
+        <style>
+            body {
+                background: #000;
+            }
+        </style>
+
+        <style type="text/tailwindcss">
+
+            @theme {
+                --color-accent: var(--color-blue-500)
+            }
+
+            * {
+                font-family: "Cascadia Mono", sans-serif;
+                font-variant-ligatures: no-historical-ligatures;
+                -ms-overflow-style: none;  /* IE and Edge */
+                scrollbar-width: none;     /* Firefox */
+                @apply  outline-neutral-700 border-neutral-700 text-neutral-100 print:text-black! print:outline-black print:border-black select-none transition-opacity scroll-smooth cursor-crosshair
+            } *::-webkit-scrollbar {
+                display: none;  /* Chrome, Safari and Opera */
+            }
+
+            html {
+                @apply overflow-hidden max-w-dvw
+            }
+
+            body {
+                @apply w-dvw h-dvh overflow-scroll bg-black flex flex-col items-center max-w-dvw pt-18 px-6 pb-6 flex items-center justify-center flex-col
+            }
+
+            header {
+                @apply h-12 border-b border-neutral-700 fixed top-0 left-0 right-0 bg-black flex items-center justify-between px-6;
+            }
+
+            a {
+                @apply cursor-nw-resize! underline opacity-50 hover:opacity-100 text-sm
+            }
+
+            button {
+                @apply print:hidden bg-accent w-fit h-12 min-w-12 px-4 text-xl font-medium cursor-nw-resize! flex items-center justify-center hover:opacity-50 text-nowrap
+            }
+            
+            button:disabled {
+                @apply opacity-50! hover:opacity-50! cursor-not-allowed!
+            }
+
+            input, textarea {
+                @apply h-12 outline-1 px-[24px] py-[13px] cursor-context-menu!
+            }
+        </style>
+    </head>
+
+    <body>
+        <header>
+            <img src="https://xlsft.ru/logo.svg" alt="xlsft`s cc" class="h-6 hover:opacity-75 cursor-nw-resize!">
+            <a href="https://xlsft.ru">Go back</a>
+        </header>
+        <a href="https://github.com/xlsft/cc" target="_blank" class="absolute bottom-6 right-6">this project on github</a>
+        <div x-data="defineForm()" x-init="add()">
+            <template x-if="!response">
+                <div class="flex flex-col gap-4 max-w-[calc(100dvw-calc(var(--spacing)*12))]">
+                    <template x-for="(link, index) in links" :key="index">
+                        <div class="flex gap-2 flex-col md:flex-row max-md:w-[calc(100dvw-calc(var(--spacing)*12))]">
+                            <input type="text" x-model="link.code" placeholder="Code (optional)" class="grow">
+                            <input type="url" x-model="link.url" placeholder="URL" required class="grow">
+                            <div class="flex gap-2">
+                                <button type="button" @click="add()" class="max-md:grow" :disabled="links.length >= 3">+</button>
+                                <button type="button" class="bg-rose-500! max-md:grow" @click="remove(index)" :disabled="links.length === 1">-</button>
+                            </div>
+                        </div>
+                    </template>
+                    <button @click="submit">Submit</button>
+                </div>
+            </template>
+            <template x-if="response">
+                <div class="flex flex-col gap-4 max-w-[calc(100dvw-calc(var(--spacing)*12))]">
+                    <template x-if="response.error">
+                        <pre class="*:text-rose-500! font-bold text-sm"><code x-text="JSON.stringify(response)"></code></pre>
+                    </template>
+                    <template x-if="response.data">
+                        <template x-for="(link, index) in response.data" :key="index">
+                            <div class="mb-2 flex gap-2">
+                                <input type="url" readonly :value="base + link.code" class="grow min-w-[400px]"></input>
+                                <button type="button" @click="copy(base + link.code)">Copy</button>
+                            </div>
+                        </template>
+                    </template>
+                    <button type="submit" @click="response = undefined">Clear</button>
+                </div>
+            </template>
+        </div>
+    </body>
+</html>
+

@@ -1,0 +1,13 @@
+services:
+  app:
+    image: xlsoftware/cc
+    ports:
+      - "4004:8000"
+    environment: 
+      POSTGRES_HOST: db
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: postgres
+      POSTGRES_PORT: 5432
+      BASE_URL: https://cc.xlsft.ru/
+  

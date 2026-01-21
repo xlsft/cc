@@ -1,0 +1,37 @@
+x-environment: &default-environment
+  ENV: development
+  POSTGRES_HOST: db
+  POSTGRES_USER: user
+  POSTGRES_PASSWORD: password
+  POSTGRES_DB: postgres
+  POSTGRES_PORT: 5432
+  BASE_URL: http://localhost:3000/
+
+services:
+  app:
+    build:
+      context: ../
+      dockerfile: ci/Dockerfile
+    ports:
+      - "3000:8000"
+    environment: *default-environment
+    volumes:
+      - ../:/app
+    command: ["go", "run", "cmd/app/main.go"]
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: postgres:15
+    environment: *default-environment
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./data:/var/lib/postgresql/data
+    healthcheck:
+      test: pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}
+      interval: 2s
+      timeout: 2s
+      retries: 10
+
+  
